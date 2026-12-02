@@ -1,0 +1,90 @@
+.bic-modal {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.bic-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.bic-filter-bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 6px;
+}
+
+.bic-filter-input {
+	flex: 1 1 160px;
+}
+
+.bic-kpi-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+	gap: 8px;
+	margin-bottom: 12px;
+}
+
+.bic-kpi-card {
+	padding: 10px;
+	border-radius: var(--radius-s);
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+}
+
+.bic-kpi-label {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+
+.bic-kpi-value {
+	font-size: 1.15em;
+	font-weight: 600;
+	margin-top: 2px;
+}
+
+.bic-banner {
+	padding: 8px 10px;
+	border-radius: var(--radius-s);
+	background: var(--background-secondary-alt);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	margin-bottom: 10px;
+}
+
+.bic-section {
+	margin-top: 10px;
+}
+
+.bic-item-row,
+.bic-location-row {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 6px 0;
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.bic-sku-name,
+.bic-location-name {
+	font-weight: 600;
+}
+
+.bic-sku-meta,
+.bic-location-meta,
+.bic-empty {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.bic-badge {
+	display: inline-block;
+	padding: 1px 6px;
+	border-radius: var(--radius-s);
+	background: var(--background-modifier-hover);
+	font-size: var(--font-ui-smaller);
+	margin-left: 6px;
+}
