@@ -204,13 +204,19 @@ function matchesScope(note: InventoryNote, scopeFolder: string, scopeTag: string
 }
 
 function toNum(v: unknown, fallback = 0): number {
-	const n = Number(v);
-	return Number.isFinite(n) ? n : fallback;
+	if (typeof v === 'number') return Number.isFinite(v) ? v : fallback;
+	if (typeof v === 'string') {
+		const cleaned = v.trim().replace(/^[$€£]\s*/, '').replace(/,/g, '');
+		if (!cleaned) return fallback;
+		const n = Number(cleaned);
+		return Number.isFinite(n) ? n : fallback;
+	}
+	return fallback;
 }
 
 export function buildInventoryCatalogReport(input: InventoryReportInput): InventoryCatalogReport {
 	const viewName = (input.viewName ?? 'Inventory catalog').trim() || 'Inventory catalog';
-	const referenceDateIso = input.referenceDateIso ?? '2026-12-02';
+	const referenceDateIso = input.referenceDateIso ?? new Date().toISOString().slice(0, 10);
 	const currency = (input.currency ?? 'USD').trim().toUpperCase().slice(0, 3) || 'USD';
 	const scopeFolder = (input.scopeFolder ?? '').trim();
 	const scopeTag = (input.scopeTag ?? '').trim();
@@ -225,9 +231,15 @@ export function buildInventoryCatalogReport(input: InventoryReportInput): Invent
 		if (!matchesScope(note, scopeFolder, scopeTag)) continue;
 		const props = note.properties ?? {};
 		const skuRaw = props.sku ?? props.asset_id;
-		if (typeof skuRaw !== 'string' || !skuRaw.trim()) continue;
+		const skuStr =
+			typeof skuRaw === 'string'
+				? skuRaw.trim()
+				: typeof skuRaw === 'number' && Number.isFinite(skuRaw)
+					? String(skuRaw)
+					: '';
+		if (!skuStr) continue;
 
-		const sku = skuRaw.trim().toUpperCase();
+		const sku = skuStr.toUpperCase();
 		const name = typeof props.name === 'string' && props.name.trim() ? props.name.trim() : note.title;
 		const location = typeof props.location === 'string' && props.location.trim() ? props.location.trim() : 'Main Warehouse';
 		const category = typeof props.category === 'string' && props.category.trim() ? props.category.trim() : 'General';

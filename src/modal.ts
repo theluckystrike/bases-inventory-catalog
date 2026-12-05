@@ -7,7 +7,11 @@ import {
 	VALUATION_PRO_LEAD,
 } from './pro';
 
-export function renderInventoryReport(container: HTMLElement, report: InventoryCatalogReport): void {
+export function renderInventoryReport(
+	container: HTMLElement,
+	report: InventoryCatalogReport,
+	options?: { showValuation?: boolean; onOpenNote?: (path: string) => void },
+): void {
 	container.empty();
 
 	if (report.proNoticeNeeded) {
@@ -24,6 +28,13 @@ export function renderInventoryReport(container: HTMLElement, report: InventoryC
 		['Low-stock alerts', String(report.lowStockCount + report.outOfStockCount)],
 		['Cost valuation', formatMoney(report.totalCostValue, report.currency)],
 	];
+	if (options?.showValuation) {
+		cards.push(
+			['Retail valuation', formatMoney(report.totalRetailValue, report.currency)],
+			['Gross margin', `${report.grossMarginPercent}%`],
+			['Est. reorder cost', formatMoney(report.reorderCostTotal, report.currency)],
+		);
+	}
 	for (const [label, value] of cards) {
 		const card = kpis.createDiv({ cls: 'bic-kpi-card' });
 		card.createDiv({ cls: 'bic-kpi-label', text: label });
@@ -44,7 +55,19 @@ export function renderInventoryReport(container: HTMLElement, report: InventoryC
 		for (const item of report.alertQueue) {
 			const row = alertSec.createDiv({ cls: 'bic-item-row' });
 			const left = row.createDiv();
-			left.createSpan({ cls: 'bic-sku-name', text: `${item.sku} (${item.name})` });
+			if (options?.onOpenNote) {
+				const link = left.createEl('a', {
+					cls: 'bic-sku-name',
+					text: `${item.sku} (${item.name})`,
+					href: '#',
+				});
+				link.addEventListener('click', (evt) => {
+					evt.preventDefault();
+					options.onOpenNote?.(item.path);
+				});
+			} else {
+				left.createSpan({ cls: 'bic-sku-name', text: `${item.sku} (${item.name})` });
+			}
 			left.createSpan({ cls: 'bic-badge', text: item.health });
 			row.createDiv({
 				cls: 'bic-sku-meta',
@@ -149,7 +172,13 @@ export class BasesInventoryCatalogModal extends Modal {
 		if (report.proNoticeNeeded && !isPro()) {
 			proNotice(LARGE_CATALOG_PRO_LEAD);
 		}
-		renderInventoryReport(this.bodyEl, report);
+		renderInventoryReport(this.bodyEl, report, {
+			showValuation: this.showValuation && isPro(),
+			onOpenNote: (path) => {
+				void this.app.workspace.openLinkText(path, '');
+				this.close();
+			},
+		});
 	}
 
 	onClose(): void {

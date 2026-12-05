@@ -242,4 +242,27 @@ describe('bases-inventory-catalog engine', () => {
 		expect(report.items[0]?.unitCost).toBe(0);
 		expect(report.items[0]?.health).toBe('out-of-stock');
 	});
+
+	it('accepts numeric SKUs and currency-formatted cost and quantity strings', () => {
+		const report = buildInventoryCatalogReport({
+			notes: [
+				{
+					path: 'Inventory/10042.md',
+					title: 'CNC Spindle',
+					properties: {
+						sku: 10042,
+						quantity: '1,200',
+						unit_cost: '$1,250.50',
+						unit_price: '$1,500.00',
+					},
+				},
+			],
+		});
+		expect(report.skuCount).toBe(1);
+		expect(report.items[0]?.sku).toBe('10042');
+		expect(report.items[0]?.quantity).toBe(1200);
+		expect(report.items[0]?.unitCost).toBe(1250.5);
+		expect(report.items[0]?.unitPrice).toBe(1500);
+		expect(report.totalCostValue).toBe(1500600);
+	});
 });
